@@ -70,8 +70,17 @@ describe 'Course Approval', type: :feature, js: true do
       it 'marks the course as declined after confirming' do
         visit "/courses/#{course.slug}"
         expect(page).to have_content 'Course Approval Form'
-        accept_confirm do
-          click_button 'Decline Course'
+
+        click_button 'Decline Course'
+        within('.confirm-modal') do
+          expect(page).to have_content 'Are you sure you want to decline this course?'
+          click_button 'Cancel'
+        end
+        expect(page).not_to have_content 'This course has been declined'
+
+        click_button 'Decline Course'
+        within('.confirm-modal') do
+          click_button 'OK'
         end
         expect(page).to have_content 'This course has been declined'
         expect(course.reload.flags[:declined]).to be true

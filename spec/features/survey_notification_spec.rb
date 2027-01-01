@@ -34,8 +34,17 @@ describe 'Survey notifications', type: :feature, js: true do
   it 'can be dismissed from the course page' do
     visit "/courses/#{course.slug}"
     expect(page).to have_content('Take our survey')
-    accept_confirm do
-      click_button 'Dismiss'
+
+    click_button 'Dismiss'
+    within('.confirm-modal') do
+      expect(page).to have_content('Are you sure you want to permanently dismiss this survey?')
+      click_button 'Cancel'
+    end
+    expect(page).to have_content('Take our survey')
+
+    click_button 'Dismiss'
+    within('.confirm-modal') do
+      click_button 'OK'
     end
     expect(page).not_to have_content('Take our survey')
   end

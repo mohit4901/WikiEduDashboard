@@ -199,9 +199,8 @@ const CourseAlerts = ({
   };
 
   const dismissSurvey = (surveyNotificationId) => {
-    if (confirm(I18n.t('courses.dismiss_survey_confirm'))) {
-      return dismissNotification(surveyNotificationId);
-    }
+    const onConfirm = () => dismissNotification(surveyNotificationId);
+    dispatch(initiateConfirm({ confirmMessage: I18n.t('courses.dismiss_survey_confirm'), onConfirm }));
   };
 
   return (

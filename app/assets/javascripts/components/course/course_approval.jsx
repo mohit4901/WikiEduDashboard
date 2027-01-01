@@ -13,6 +13,7 @@ import { fetchSpecialUsers } from '../../actions/settings_actions';
 import { fetchAllCampaigns, addCampaign } from '../../actions/campaign_actions';
 import { removeTag, fetchAllTags, addTag } from '../../actions/tag_actions';
 import { linkToSalesforce, updateCourse, persistCourse } from '../../actions/course_actions';
+import { initiateConfirm } from '../../actions/confirm_actions';
 import { addUser } from '../../actions/user_actions';
 import { getCourseApprovalStaff } from '../../selectors';
 import { STAFF_ROLE } from '../../constants';
@@ -213,15 +214,19 @@ const CourseApproval = (props) => {
   };
 
   const declineCourse = () => {
-    if (confirm(I18n.t('courses.decline_course_confirm'))) {
+    const onConfirm = () => {
       const updatedCourse = { ...props.course, submitted: false, declined: true };
       if (!updatedCourse.flags) {
         updatedCourse.flags = {};
       }
       updatedCourse.flags.declined = true;
       props.updateCourse(updatedCourse);
-      props.persistCourse(props.course.slug);
-    }
+      return props.persistCourse(props.course.slug);
+    };
+    props.initiateConfirm({
+      confirmMessage: I18n.t('courses.decline_course_confirm'),
+      onConfirm
+    });
   };
 
   const programManager = props.wikiEdStaff.length > 0 ? setProgramManager() : null;
@@ -387,7 +392,8 @@ CourseApproval.propTypes = {
   removeTag: PropTypes.func,
   linkToSalesforce: PropTypes.func,
   updateCourse: PropTypes.func,
-  persistCourse: PropTypes.func
+  persistCourse: PropTypes.func,
+  initiateConfirm: PropTypes.func.isRequired
 };
 
 const mapStateToProps = state => ({
@@ -408,7 +414,8 @@ const mapDispatchToProps = {
   removeTag,
   linkToSalesforce,
   updateCourse,
-  persistCourse
+  persistCourse,
+  initiateConfirm
 };
 
 export default connect(mapStateToProps, mapDispatchToProps)(CourseApproval);
